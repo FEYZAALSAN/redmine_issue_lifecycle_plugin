@@ -1,0 +1,154 @@
+<%# Ana sayfa view - iş hayat döngüsü listesi %>
+<%# Bu sayfa tüm işlerin durum değişikliklerini tablo formatında gösterir %>
+
+<% html_title l(:label_issue_lifecycle) %>
+
+<%# Sayfa başlığı %>
+<div class="contextual">
+  <%= link_to l(:label_issue_lifecycle_settings), 
+              {:controller => 'projects', :action => 'settings', :id => @project, :tab => 'modules'},
+              :class => 'icon icon-settings' %>
+</div>
+
+<h2><%= l(:label_issue_lifecycle) %></h2>
+
+<%# Filtreleme ve gruplama kontrolleri %>
+<div class="filters-box">
+  <fieldset>
+    <legend><%= l(:label_filter_plural) %></legend>
+    <div class="filter-controls">
+      <label><%= l(:label_category) %>:</label>
+      <select id="category-filter">
+        <option value=""><%= l(:label_all) %></option>
+        <% @project.issue_categories.each do |category| %>
+          <option value="<%= category.id %>"><%= category.name %></option>
+        <% end %>
+      </select>
+      
+      <label><%= l(:label_user) %>:</label>
+      <select id="user-filter">
+        <option value=""><%= l(:label_all) %></option>
+        <% @project.members.includes(:user).each do |member| %>
+          <option value="<%= member.user_id %>"><%= member.user.name %></option>
+        <% end %>
+      </select>
+      
+      <button type="button" id="apply-filters" class="button"><%= l(:button_apply) %></button>
+      <button type="button" id="reset-filters" class="button"><%= l(:button_clear) %></button>
+    </div>
+  </fieldset>
+</div>
+
+<%# Ana veri tablosu %>
+<div class="issue-lifecycle-table-container">
+  <table class="list issue-lifecycle-table">
+    <thead>
+      <tr>
+        <th class="sortable" data-sort="issue_id">
+          <%= l(:label_issue_number) %>
+          <span class="sort-indicator"></span>
+        </th>
+        <th><%= l(:field_subject) %></th>
+        <th class="sortable" data-sort="category_name">
+          <%= l(:label_category) %>
+          <span class="sort-indicator"></span>
+        </th>
+        <th class="sortable" data-sort="total_time">
+          <%= l(:label_time_spent) %> (<%= l(:label_hours) %>)
+          <span class="sort-indicator"></span>
+        </th>
+        <th class="sortable" data-sort="user_name">
+          <%= l(:label_user) %>
+          <span class="sort-indicator"></span>
+        </th>
+        <th class="actions"><%= l(:label_actions) %></th>
+      </tr>
+    </thead>
+    <tbody id="issues-tbody">
+      <% if @issues_data && @issues_data.any? %>
+        <% @issues_data.each do |issue_data| %>
+          <tr data-issue-id="<%= issue_data[:issue_id] %>" 
+              data-category-id="<%= issue_data[:category_id] %>"
+              data-user-id="<%= issue_data[:user_id] %>">
+            <td>
+              <%= link_to issue_data[:issue_number], 
+                          {:controller => 'issues', :action => 'show', :id => issue_data[:issue_id]},
+                          :target => '_blank' %>
+            </td>
+            <td><%= issue_data[:subject] %></td>
+            <td><%= issue_data[:category_name] %></td>
+            <td class="time-spent"><%= issue_data[:total_time] ? (issue_data[:total_time] / 3600.0).round(2) : 0 %></td>
+            <td><%= issue_data[:user_name] %></td>
+            <td>
+              <button type="button" class="icon icon-zoom-in show-details" 
+                      data-issue-id="<%= issue_data[:issue_id] %>">
+                <%= l(:label_issue_details) %>
+              </button>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="6" class="no-data"><%= l(:label_no_data) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<%# Grafik görünümü bölümü %>
+<div class="charts-section">
+  <h3><%= l(:label_chart_view) %></h3>
+  
+  <div class="charts-container">
+    <%# Kategoriye göre grafik %>
+    <div class="chart-box">
+      <h4><%= l(:label_group_by_category) %></h4>
+      <canvas id="category-chart"></canvas>
+    </div>
+    
+    <%# Kullanıcıya göre grafik %>
+    <div class="chart-box">
+      <h4><%= l(:label_group_by_user) %></h4>
+      <canvas id="user-chart"></canvas>
+    </div>
+  </div>
+</div>
+
+<%# Detay paneli (slide-in) %>
+<div id="issue-details-panel" class="details-panel">
+  <div class="panel-header">
+    <h3 id="panel-title"><%= l(:label_issue_details) %></h3>
+    <button type="button" class="close-panel" id="close-panel">&times;</button>
+  </div>
+  <div class="panel-content">
+    <div id="panel-loading" class="loading-indicator">
+      <%= l(:label_loading) %>
+    </div>
+    <div id="panel-content-area" style="display: none;">
+      <div id="issue-details-chart-container">
+        <canvas id="issue-details-chart"></canvas>
+      </div>
+      <div id="issue-details-table-container"></div>
+    </div>
+  </div>
+</div>
+
+<%# Verileri JavaScript'e aktar %>
+<script type="text/javascript">
+  // Ruby verilerini JavaScript'e aktar
+  window.issueLifecycleData = {
+    issues: <%= raw (@issues_data || []).to_json %>,
+    categoryTotals: <%= raw (@category_totals || []).to_json %>,
+    userTotals: <%= raw (@user_totals || []).to_json %>,
+    projectId: <%= @project.id %>
+  };
+</script>
+
+<%# Chart.js kütüphanesini yükle (açık kaynak, MIT lisansı) %>
+<%= javascript_include_tag 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js' %>
+
+<%# CSS ve JavaScript dosyalarını yükle %>
+<%= stylesheet_link_tag 'issue_lifecycle', :plugin => 'issue_lifecycle' %>
+<%= javascript_include_tag 'issue_lifecycle', :plugin => 'issue_lifecycle' %>
+

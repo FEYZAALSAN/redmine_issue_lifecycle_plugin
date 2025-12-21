@@ -1,0 +1,10 @@
+<%# Proje ayarları partial - modülün açılıp kapanması için %>
+<%# Bu dosya Redmine'in proje ayarları sayfasında gösterilir %>
+
+<p>
+  <label>
+    <%= check_box_tag 'settings[enabled]', '1', @project.module_enabled?(:issue_lifecycle) %>
+    <%= l(:label_enable_module) %>
+  </label>
+</p>
+

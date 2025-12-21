@@ -1,0 +1,245 @@
+/* Issue Lifecycle Plugin Stylesheet */
+/* Bu dosya eklentinin görsel stillerini tanımlar */
+
+/* Filtreleme bölümü */
+.filters-box {
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #f8f8f8;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.filter-controls label {
+  font-weight: bold;
+  margin-right: 5px;
+}
+
+.filter-controls select {
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.filter-controls button {
+  padding: 6px 15px;
+  cursor: pointer;
+}
+
+/* Tablo stilleri */
+.issue-lifecycle-table-container {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.issue-lifecycle-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.issue-lifecycle-table th {
+  background-color: #f0f0f0;
+  padding: 10px;
+  text-align: left;
+  border-bottom: 2px solid #ddd;
+  cursor: pointer;
+  position: relative;
+}
+
+.issue-lifecycle-table th.sortable:hover {
+  background-color: #e0e0e0;
+}
+
+.issue-lifecycle-table th .sort-indicator {
+  margin-left: 5px;
+  font-size: 0.8em;
+  opacity: 0.5;
+}
+
+.issue-lifecycle-table th.sort-asc .sort-indicator::after {
+  content: " ▲";
+  opacity: 1;
+}
+
+.issue-lifecycle-table th.sort-desc .sort-indicator::after {
+  content: " ▼";
+  opacity: 1;
+}
+
+.issue-lifecycle-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.issue-lifecycle-table tr:hover {
+  background-color: #f9f9f9;
+}
+
+.issue-lifecycle-table .time-spent {
+  text-align: right;
+  font-weight: bold;
+}
+
+.issue-lifecycle-table .no-data {
+  text-align: center;
+  padding: 20px;
+  color: #999;
+}
+
+/* Grafik bölümü */
+.charts-section {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid #ddd;
+}
+
+.charts-container {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.chart-box {
+  flex: 1;
+  min-width: 300px;
+  padding: 20px;
+  background-color: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.chart-box h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.chart-box canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Detay paneli (slide-in) */
+.details-panel {
+  position: fixed;
+  top: 0;
+  right: -400px; /* Başlangıçta gizli */
+  width: 400px;
+  height: 100vh;
+  background-color: #fff;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  transition: right 0.3s ease;
+  overflow-y: auto;
+}
+
+.details-panel.open {
+  right: 0; /* Açıldığında görünür */
+}
+
+.panel-header {
+  padding: 15px 20px;
+  background-color: #f0f0f0;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1.2em;
+}
+
+.close-panel {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+}
+
+.close-panel:hover {
+  color: #000;
+}
+
+.panel-content {
+  padding: 20px;
+}
+
+.loading-indicator {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
+#issue-details-chart-container {
+  margin-bottom: 20px;
+}
+
+#issue-details-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#issue-details-table-container table th,
+#issue-details-table-container table td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+#issue-details-table-container table th {
+  background-color: #f0f0f0;
+  font-weight: bold;
+}
+
+/* Responsive tasarım */
+@media (max-width: 768px) {
+  .details-panel {
+    width: 100%;
+    right: -100%;
+  }
+  
+  .charts-container {
+    flex-direction: column;
+  }
+  
+  .filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-controls select {
+    width: 100%;
+  }
+}
+
+/* Buton stilleri */
+.show-details {
+  padding: 5px 10px;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background-color: #f8f8f8;
+  border-radius: 3px;
+}
+
+.show-details:hover {
+  background-color: #e8e8e8;
+}
+

@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  redmine:
+    image: redmine:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      # Sizin klasörünüzü Redmine'in plugin klasörüne bağlar
+      - ./:/usr/src/redmine/plugins/issue_lifecycle
+    environment:
+      - REDMINE_DB_SQLITE=1 # Test için basit veritabanı

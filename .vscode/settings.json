@@ -1,0 +1,19 @@
+{
+  "files.associations": {
+    "*.erb": "erb",
+    "*.rb": "ruby",
+    "*.yml": "yaml"
+  },
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "ruby.lint": {
+    "rubocop": false
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true
+  }
+}
+
