@@ -151,3 +151,6 @@ Sorunlar için GitHub Issues kullanabilirsiniz veya geliştirici ile iletişime 
 - Grafik görselleştirmeleri
 - Proje bazlı açma/kapama
 
+
+
+

@@ -212,3 +212,6 @@ Sorun yaşarsanız:
 - Chart.js CDN üzerinden yüklenir, internet bağlantısı gereklidir
 - Performans için büyük projelerde sayfalama eklenebilir (gelecek versiyon)
 
+
+
+

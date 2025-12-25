@@ -222,3 +222,6 @@ Visual Studio (Community/Professional) ile de açabilirsiniz, ancak Ruby desteğ
 
 Visual Studio Code, Ruby on Rails projeleri için mükemmel bir editördür. Tüm özelliklerini kullanarak verimli bir şekilde kod yazabilirsiniz.
 
+
+
+

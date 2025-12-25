@@ -167,3 +167,6 @@ Issue Lifecycle eklentisi, Ruby on Rails best practice'lerine uygun şekilde gel
 
 Eklenti production-ready durumda ve Rails standartlarına tam uyumludur.
 
+
+
+

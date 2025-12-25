@@ -174,3 +174,6 @@ Sorun yaşarsanız:
 2. Tarayıcı konsolunu açın (F12) ve hataları kontrol edin
 3. Redmine versiyonunuzu kontrol edin (4.0+ gerekli)
 
+
+
+
