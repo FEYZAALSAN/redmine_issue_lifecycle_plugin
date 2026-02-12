@@ -1,0 +1,176 @@
+<h2>İş Durum Yaşam Döngüsü Analizi</h2>
+
+<div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+  <div style="width: 45%;">
+    <h3>Kullanıcı Bazlı Toplam Süreler (Saniye)</h3>
+    <canvas id="userChart"></canvas>
+  </div>
+  <div style="width: 45%;">
+    <h3>Kategori Bazlı Toplam Süreler (Saniye)</h3>
+    <canvas id="categoryChart"></canvas>
+  </div>
+</div>
+
+<h3>İş Listesi ve Detayları</h3>
+
+<table class="list issues">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Konu</th>
+      <th>Atanan</th>
+      <th>Mevcut Durum</th>
+      <th>Yaşam Döngüsü Detayı (Tıkla)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @issues.each do |issue| %>
+      <tr class="<%= cycle('odd', 'even') %>">
+        <td><%= link_to issue.id, issue_path(issue) %></td>
+        <td><%= issue.subject %></td>
+        <td><%= issue.assigned_to ? issue.assigned_to.name : '-' %></td>
+        <td><%= issue.status.name %></td>
+        <td>
+          <a href="#" onclick="showDetails('<%= issue.id %>'); return false;">Detayları Gör</a>
+          <!-- Gizli detay verisi -->
+          <div id="details-<%= issue.id %>" style="display:none;">
+            <h4><%= issue.subject %> (#<%= issue.id %>) Durum Süreleri</h4>
+            <ul>
+              <% @issue_lifecycles[issue.id][:statuses].each do |status, duration| %>
+                <li><strong><%= status %>:</strong> <%= distance_of_time_in_words(duration) %></li>
+              <% end %>
+            </ul>
+             <canvas id="chart-<%= issue.id %>"></canvas>
+          </div>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<!-- Detay Modali (Basit bir implementasyon) -->
+<div id="modalOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+    <div style="background:white; margin:10% auto; padding:20px; width:50%; border-radius:5px;">
+        <span onclick="closeModal()" style="float:right; cursor:pointer;">X Kapat</span>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Verileri Ruby'den JS'e aktar
+var userTotals = <%= @user_totals.to_json.html_safe %>;
+var categoryTotals = <%= @category_totals.to_json.html_safe %>;
+var issueLifecycles = <%= @issue_lifecycles.to_json.html_safe %>;
+
+// Chart.js verilerini hazirla (Genel)
+function prepareChartData(totalsMap) {
+    var entities = {}; 
+    var allStatuses = new Set();
+    
+    totalsMap.forEach(function(item) {
+        var key = item[0]; 
+        var entityName = key[0];
+        var statusName = key[1];
+        var duration = item[1];
+        
+        if (!entities[entityName]) entities[entityName] = {};
+        entities[entityName][statusName] = duration;
+        allStatuses.add(statusName);
+    });
+    
+    var datasets = [];
+    var statusColors = {};
+    
+    allStatuses.forEach(function(status) {
+        // Renkleri tutarlilik icin saklayalim veya hashleyelim
+        if (!statusColors[status]) {
+             statusColors[status] = '#' + Math.floor(Math.random()*16777215).toString(16);
+        }
+    
+        var dataPoints = Object.keys(entities).map(function(entity) {
+            return entities[entity][status] || 0;
+        });
+        
+        datasets.push({
+            label: status,
+            data: dataPoints,
+            backgroundColor: statusColors[status]
+        });
+    });
+    
+    return {
+        labels: Object.keys(entities),
+        datasets: datasets
+    };
+}
+
+let activeModalChart = null;
+
+document.addEventListener("DOMContentLoaded", function() {
+    var rawUserData = <%= @user_totals.map{|k,v| [k, v]}.to_json.html_safe %>;
+    var rawCatData = <%= @category_totals.map{|k,v| [k, v]}.to_json.html_safe %>;
+    
+    var userCtx = document.getElementById('userChart').getContext('2d');
+    new Chart(userCtx, {
+        type: 'bar',
+        data: prepareChartData(rawUserData),
+        options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+    
+    var catCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(catCtx, {
+        type: 'bar',
+        data: prepareChartData(rawCatData),
+        options: { scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+});
+
+// Modal Logic
+function showDetails(issueId) {
+    var content = document.getElementById('details-' + issueId).innerHTML;
+    var modalContentDiv = document.getElementById('modalContent');
+    modalContentDiv.innerHTML = content;
+    
+    // Modal icindeki canvas'i bul ve grafik ciz
+    // ID cakismasini onlemek icin modal icindeki canvas'a yeni ID verelim veya dogrudan secelim
+    var canvas = modalContentDiv.getElementsByTagName('canvas')[0];
+    if (canvas) {
+        var ctx = canvas.getContext('2d');
+        var lifecycleData = issueLifecycles[issueId];
+        
+        if (lifecycleData && lifecycleData.statuses) {
+            var labels = Object.keys(lifecycleData.statuses);
+            var data = Object.values(lifecycleData.statuses);
+            var colors = labels.map(() => '#' + Math.floor(Math.random()*16777215).toString(16));
+            
+            // Onceki grafik varsa yok et (ancak modal her acildiginda yeni canvas context olusuyor HTML kopyalandigi icin)
+            // Yine de memory leak onlemek iyi olur ama burada basitce yeni chart olusturuyoruz.
+            
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors
+                    }]
+                },
+                options: {
+                    plugins: {
+                         title: { display: true, text: 'Durum Süre Dağılımı' }
+                    }
+                }
+            });
+        }
+    }
+
+    document.getElementById('modalOverlay').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+    document.getElementById('modalContent').innerHTML = ''; // Temizle
+}
+</script>
